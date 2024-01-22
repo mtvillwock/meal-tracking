@@ -112,7 +112,10 @@ export default function App() {
   }
 
   async function handleSendDataButtonPress() {
-    console.log("using API KEY", process.env);
+    const apiKey =
+      process.env.REACT_APP_OPEN_AI_API_KEY ||
+      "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";
+    console.log("using API KEY", apiKey);
     console.log("sending data to OpenAI");
     const url = "https://api.openai.com/v1/audio/transcriptions";
 
@@ -125,7 +128,7 @@ export default function App() {
     console.log("FETCHING FROM OPENAI");
     const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
       headers: {
-        Authorization: "Bearer " + process.env.REACT_APP_OPEN_AI_API_KEY,
+        Authorization: "Bearer " + apiKey,
         "Content-Type": "multipart/form-data",
       },
       method: "POST",
