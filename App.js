@@ -112,35 +112,57 @@ export default function App() {
   }
 
   async function handleSendDataButtonPress() {
-    const apiKey =
-      process.env.REACT_APP_OPEN_AI_API_KEY ||
-      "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";
-    console.log("using API KEY", apiKey);
-    console.log("sending data to OpenAI");
-    const url = "https://api.openai.com/v1/audio/transcriptions";
-
-    const fileUri = recordingPath.replace("file://", "");
-    const file = { uri: fileUri, name: filename, type: "audio/mp3" };
-    const formData = new FormData();
-    formData.append("model", "whisper-1");
-    formData.append("file", file);
-    formData.append("response_format", "json");
-    console.log("FETCHING FROM OPENAI");
-    const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
-      headers: {
-        Authorization: "Bearer " + apiKey,
-        "Content-Type": "multipart/form-data",
-      },
-      method: "POST",
-      body: formData,
-    });
-    if (!res.ok) {
-      throw new Error("Request failed: ", res.message);
+    // SEND DATA TO NODE
+    const responseFromNode = await fetch(
+      "localhost:3000/create_transcription",
+      {
+        headers: {
+          Authorization: "Bearer " + apiKey,
+          "Content-Type": "multipart/form-data",
+        },
+        method: "POST",
+        body: formData,
+      }
+    )
+      .then()
+      .catch();
+    if (!responseFromNode.ok) {
+      throw new Error("Request failed: ", responseFromNode.message);
     }
-    console.log("RESPONSE FROM OPENAI");
-    console.log(res);
-    const json = await res.json();
-    console.log("json: ", json);
+    const json = await responseFromNode.json();
+    console.log(json);
+
+    // OLD STUFF
+    // const apiKey =
+    //   process.env.REACT_APP_OPEN_AI_API_KEY;
+    // console.log("using API KEY", apiKey);
+    // console.log("sending data to OpenAI");
+    // const url = "https://api.openai.com/v1/audio/transcriptions";
+
+    // const fileUri = recordingPath.replace("file://", "");
+    // const file = { uri: fileUri, name: filename, type: "audio/mp3" };
+    // const formData = new FormData();
+    // formData.append("model", "whisper-1");
+    // formData.append("file", file);
+    // formData.append("response_format", "json");
+    // console.log("FETCHING FROM OPENAI");
+    // const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+    //   headers: {
+    //     Authorization: "Bearer " + apiKey,
+    //     "Content-Type": "multipart/form-data",
+    //   },
+    //   method: "POST",
+    //   body: formData,
+    // });
+    // if (!res.ok) {
+    //   throw new Error("Request failed: ", res.message);
+    // }
+    // console.log("RESPONSE FROM OPENAI");
+    // console.log(res);
+    // const json = await res.json();
+    // console.log("json: ", json);
+
+    // ////////////////////////////////////////////////////
     // const file = {
     //   uri: fileUri,
     //   name: "recording.m4a",
@@ -176,7 +198,9 @@ export default function App() {
   }
 
   async function handleResetButtonPress() {
-    console.log("reset the recording");
+    console.log("resetting the recording", recording);
+    setRecording(null);
+    console.log("recording reset: ", recording);
   }
 
   return (
