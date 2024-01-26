@@ -1,4 +1,4 @@
-import { Text, View, StyleSheet, Pressable } from "react-native";
+import { Text, View, StyleSheet, Pressable, FlatList } from "react-native";
 import React, { useState, useEffect } from "react";
 import { Audio } from "expo-av";
 import * as FileSystem from "expo-file-system";
@@ -218,6 +218,12 @@ export default function App() {
         <Text
           style={styles.recordingStatusText}
         >{`Recording status: ${recordingStatus}`}</Text>
+      </View>
+      <View>
+        <FlatList
+          data={[{ key: "Devin" }, { key: "Dan" }]}
+          renderItem={({ item }) => <Text style={styles.item}>{item.key}</Text>}
+        ></FlatList>
       </View>
       <View style={styles.container}>
         <Pressable style={styles.button} onPress={handleResetButtonPress}>
