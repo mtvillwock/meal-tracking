@@ -10,6 +10,7 @@ export default function App() {
   const [audioPermission, setAudioPermission] = useState(null);
   const [recordingPath, setRecordingPath] = useState(null);
   const [filename, setFilename] = useState(null);
+  const [mealData, setMealData] = useState([]);
 
   useEffect(() => {
     // Ask to grant recording permission upon first render
@@ -112,30 +113,6 @@ export default function App() {
   }
 
   async function handleSendDataButtonPress() {
-    // const fileUri = recordingPath.replace("file://", "");
-    // const file = { uri: fileUri, name: filename, type: "audio/mp3" };
-    // const formData = new FormData();
-    // formData.append("model", "whisper-1");
-    // formData.append("file", file);
-    // formData.append("response_format", "json");
-    // // SEND DATA TO NODE
-    // const responseFromNode = await fetch(
-    //   "http://localhost:3000/create_transcription",
-    //   {
-    //     headers: {
-    //       "Content-Type": "multipart/form-data",
-    //     },
-    //     method: "POST",
-    //     body: formData,
-    //   }
-    // );
-    // if (!responseFromNode.ok) {
-    //   throw new Error("Request failed: ", responseFromNode.message);
-    // }
-    // const json = await responseFromNode.json();
-    // console.log(json);
-
-    // OLD STUFF
     const apiKey = process.env.EXPO_PUBLIC_OPEN_AI_API_KEY;
     console.log("using API KEY", apiKey);
     console.log("sending data to OpenAI");
@@ -162,47 +139,14 @@ export default function App() {
     console.log("RESPONSE FROM OPENAI");
     console.log(res);
     const json = await res.json();
-    console.log("json: ", json);
-
-    // ////////////////////////////////////////////////////
-    // const file = {
-    //   uri: fileUri,
-    //   name: "recording.m4a",
-    //   type: "audio/m4a",
-    //   // name: fileName,
-    //   // type: "audio/mp3",
-    // };
-    // console.log(file);
-
-    // form.append("file", new Blob([file]), { type: "audio/mp3" });
-    // form.append("model", "whisper-1");
-    // form.append("response_format", "text");
-
-    // const requestOptions = {
-    //   method: "POST",
-    //   headers: {
-    //     Authorization:
-    //       "Bearer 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",
-    //     "Content-Type": "multipart/form-data",
-    //   },
-    //   body: form,
-    // };
-
-    // console.log(requestOptions);
-    // console.log("form here: ", form);
-    // const response = await fetch(url, requestOptions);
-    // if (!response.ok) {
-    //   console.log("RESPPONSE err: ", response);
-    //   throw new Error("Something went wrong");
-    // }
-    // const json = await response.text();
-    // console.log(json);
+    parseDataFromOpenAI;
   }
 
-  async function handleResetButtonPress() {
-    console.log("resetting the recording", recording);
-    setRecording(null);
-    console.log("recording reset: ", recording);
+  function parseDataFromOpenAI(data) {
+    console.log("parsing data: ", data);
+    const string = data.text;
+    console.log("string: ", str);
+    // setMealData(parsedData)
   }
 
   return (
@@ -221,15 +165,9 @@ export default function App() {
       </View>
       <View>
         <FlatList
-          data={[{ key: "Devin" }, { key: "Dan" }]}
+          data={mealData}
           renderItem={({ item }) => <Text style={styles.item}>{item.key}</Text>}
         ></FlatList>
-      </View>
-      <View style={styles.container}>
-        <Pressable style={styles.button} onPress={handleResetButtonPress}>
-          <FontAwesome name={"undo"} size={64} color="white" />
-        </Pressable>
-        <Text>Reset recording</Text>
       </View>
       <View style={styles.container}>
         <Pressable style={styles.button} onPress={handleSendDataButtonPress}>
