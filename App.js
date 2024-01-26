@@ -10,7 +10,8 @@ export default function App() {
   const [audioPermission, setAudioPermission] = useState(null);
   const [recordingPath, setRecordingPath] = useState(null);
   const [filename, setFilename] = useState(null);
-  const [mealData, setMealData] = useState([]);
+  const [mealString, setMealString] = useState("");
+  const [mealData, setMealData] = useState(null);
 
   useEffect(() => {
     // Ask to grant recording permission upon first render
@@ -138,15 +139,23 @@ export default function App() {
     }
     console.log("RESPONSE FROM OPENAI");
     console.log(res);
-    const json = await res.json();
-    parseDataFromOpenAI;
+    const text = await res.text();
+    console.log("text: ");
+    console.log(text);
+    console.log(text["text"]);
+    parseDataFromOpenAI(text["text"]);
   }
 
-  function parseDataFromOpenAI(data) {
-    console.log("parsing data: ", data);
-    const string = data.text;
-    console.log("string: ", str);
-    // setMealData(parsedData)
+  function parseDataFromOpenAI(string) {
+    console.log("string: ", string);
+    setMealString(string);
+    const splitString = string.split(", ");
+    const parsedData = splitString.map((substring) => {
+      key: substring;
+    });
+    console.log(parsedData);
+    // maybe just forward this to Kairos?
+    setMealData(parsedData);
   }
 
   return (
@@ -163,12 +172,18 @@ export default function App() {
           style={styles.recordingStatusText}
         >{`Recording status: ${recordingStatus}`}</Text>
       </View>
-      <View>
-        <FlatList
-          data={mealData}
-          renderItem={({ item }) => <Text style={styles.item}>{item.key}</Text>}
-        ></FlatList>
-      </View>
+      {mealString && mealData ? (
+        <View>
+          <Text>MEALS HERE</Text>
+          <Text>{mealString}</Text>
+          <FlatList
+            data={mealData}
+            renderItem={({ item }) => (
+              <Text style={styles.item}>{item.key}</Text>
+            )}
+          ></FlatList>
+        </View>
+      ) : null}
       <View style={styles.container}>
         <Pressable style={styles.button} onPress={handleSendDataButtonPress}>
           <FontAwesome name={"mail-forward"} size={64} color="white" />
