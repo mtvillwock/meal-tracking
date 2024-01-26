@@ -1,11 +1,12 @@
 require("dotenv").config();
 const express = require("express");
-const app = require("http").createServer((req, res) => res.send("Ahoy!"));
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-import fs from "fs";
-import OpenAI from "openai";
+const fs = require("fs");
+const OpenAI = require("openai");
 
-const openai = new OpenAI();
+const openai = new OpenAI({ apiKey: process.env.REACT_APP_API_KEY });
 
 async function createTranscription() {
   const transcription = await openai.audio.transcriptions.create({
@@ -26,8 +27,6 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 console.log("Value for REACT_APP_API_KEY is:", process.env.REACT_APP_API_KEY);
-
-const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
   console.log(`Server is listening on port ${PORT}`);
