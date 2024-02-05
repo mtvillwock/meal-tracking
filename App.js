@@ -11,7 +11,7 @@ export default function App() {
   const [recordingPath, setRecordingPath] = useState(null);
   const [filename, setFilename] = useState(null);
   const [mealString, setMealString] = useState("");
-  const [mealData, setMealData] = useState(null);
+  const [mealData, setMealData] = useState([]);
 
   useEffect(() => {
     // Ask to grant recording permission upon first render
@@ -139,28 +139,33 @@ export default function App() {
     }
     console.log("RESPONSE FROM OPENAI");
     console.log(res);
-    const text = await res.text();
-    console.log("text: ");
-    console.log(text);
-    console.log(text["text"]);
-    parseDataFromOpenAI(text["text"]);
+    const json = await res.json();
+    console.log("json: ");
+    console.log(json);
+
+    console.log(json.text);
+    parseDataFromOpenAI(json["text"]);
   }
 
   function parseDataFromOpenAI(string) {
     console.log("string: ", string);
     setMealString(string);
     const splitString = string.split(", ");
-    const parsedData = splitString.map((substring) => {
-      key: substring;
-    });
+    console.log(splitString);
+    const parsedData = splitString.map((substring) => ({ key: substring }));
     console.log(parsedData);
-    // maybe just forward this to Kairos?
-    setMealData(parsedData);
+    setMealData([...mealData, ...parsedData]);
   }
 
   return (
     <>
       <View style={styles.container}>
+        <View>
+          <Text>How to record your meals: </Text>
+          <Text>State the type of meal (breakfast lunch dinner)</Text>
+          <Text>State food items</Text>
+          <Text>State the healthiness (low mid high?)</Text>
+        </View>
         <Pressable style={styles.button} onPress={handleRecordButtonPress}>
           <FontAwesome
             name={recording ? "stop-circle" : "circle"}
