@@ -137,6 +137,7 @@ export default function App() {
     formData.append("response_format", "json");
     console.log("FETCHING FROM OPENAI");
 
+    setLoading(true);
     const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
       headers: {
         Authorization: "Bearer " + apiKey,
@@ -146,8 +147,10 @@ export default function App() {
       body: formData,
     });
     if (!res.ok) {
+      setLoading(false);
       throw new Error("Request failed: ", res.message);
     }
+    setLoading(false);
     console.log("RESPONSE FROM OPENAI");
     console.log(res);
     const json = await res.json();
@@ -161,27 +164,30 @@ export default function App() {
   function parseDataFromOpenAI(string) {
     console.log("string: ", string);
     setMealString(string);
-    let splitString;
-    if (string.split(". ").length === 3) {
-      splitString = string.split(". ");
-    }
-    if (string.split(", ").length === 3) {
-      splitString = string.split(", ");
-    }
-    if (splitString.length != 3) {
-      console.log("bad recording try again");
-      // throw new Error('recording failed')
-    }
+    // let splitString;
+    // if (string.split(". ").length === 3) {
+    //   splitString = string.split(". ");
+    // }
+    // if (string.split(", ").length === 3) {
+    //   splitString = string.split(", ");
+    // }
+    // if (splitString.length != 3) {
+    //   console.log("bad recording try again");
+    //   // throw new Error('recording failed')
+    // }
+    let splitString = string.split("check");
     const mealType = splitString[0];
     const foodItems = splitString[1];
     const healthiness = splitString[2];
-    console.log(splitString);
-    const parsedData = splitString.map((substring) => ({
-      title: `${mealType} ${healthiness}`,
-      data: foodItems,
-    }));
-    console.log(parsedData);
-    setMealData([...mealData, ...parsedData]);
+    console.log("splitString: ", splitString);
+    const parsedData = [
+      {
+        title: `${mealType} ${healthiness}`,
+        data: [foodItems], // This won't work with multiword foods
+      },
+    ];
+    console.log("parsedData:", parsedData);
+    setMealData(parsedData);
   }
 
   return (
@@ -225,14 +231,7 @@ export default function App() {
         </Text>
         <Text>Most recent recorded meal: {mealString}</Text>
         <SectionList
-          sections={
-            [
-              // {
-              //   title: "Breakfast Demo",
-              //   data: ["Eggs", "Coffee", "Bacon"],
-              // },
-            ]
-          }
+          sections={mealData}
           keyExtractor={(item, index) => item + index}
           renderItem={({ item }) => (
             <View style={styles.item}>
