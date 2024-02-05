@@ -1,4 +1,12 @@
-import { Text, View, StyleSheet, Pressable, FlatList } from "react-native";
+import {
+  ActivityIndicator,
+  Text,
+  View,
+  StyleSheet,
+  SafeAreaView,
+  SectionList,
+  Pressable,
+} from "react-native";
 import React, { useState, useEffect } from "react";
 import { Audio } from "expo-av";
 import * as FileSystem from "expo-file-system";
@@ -12,6 +20,7 @@ export default function App() {
   const [filename, setFilename] = useState(null);
   const [mealString, setMealString] = useState("");
   const [mealData, setMealData] = useState([]);
+  const [loading, setLoading] = useState(null);
 
   useEffect(() => {
     // Ask to grant recording permission upon first render
@@ -60,6 +69,7 @@ export default function App() {
   }
 
   async function stopRecording() {
+    console.log("attempting to stop recording");
     try {
       if (recordingStatus === "recording") {
         console.log("Stopping Recording");
@@ -126,6 +136,7 @@ export default function App() {
     formData.append("file", file);
     formData.append("response_format", "json");
     console.log("FETCHING FROM OPENAI");
+
     const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
       headers: {
         Authorization: "Bearer " + apiKey,
@@ -150,51 +161,89 @@ export default function App() {
   function parseDataFromOpenAI(string) {
     console.log("string: ", string);
     setMealString(string);
-    const splitString = string.split(", ");
+    let splitString;
+    if (string.split(". ").length === 3) {
+      splitString = string.split(". ");
+    }
+    if (string.split(", ").length === 3) {
+      splitString = string.split(", ");
+    }
+    if (splitString.length != 3) {
+      console.log("bad recording try again");
+      // throw new Error('recording failed')
+    }
+    const mealType = splitString[0];
+    const foodItems = splitString[1];
+    const healthiness = splitString[2];
     console.log(splitString);
-    const parsedData = splitString.map((substring) => ({ key: substring }));
+    const parsedData = splitString.map((substring) => ({
+      title: `${mealType} ${healthiness}`,
+      data: foodItems,
+    }));
     console.log(parsedData);
     setMealData([...mealData, ...parsedData]);
   }
 
   return (
     <>
+      {/* Instruction SECTION */}
       <View style={styles.container}>
         <View>
-          <Text>How to record your meals: </Text>
-          <Text>State the type of meal (breakfast lunch dinner)</Text>
-          <Text>State food items</Text>
-          <Text>State the healthiness (low mid high?)</Text>
+          <Text style={styles.mealSectionHeader}>How to record your meals</Text>
+          <Text>1) State the type of meal (breakfast lunch dinner)</Text>
+          <Text>2) State food items (e.g., eggs, bacon, coffee)</Text>
+          <Text>3) State healthiness level (unhealthy neutral healthy)</Text>
         </View>
-        <Pressable style={styles.button} onPress={handleRecordButtonPress}>
-          <FontAwesome
-            name={recording ? "stop-circle" : "circle"}
-            size={64}
-            color="white"
-          />
-        </Pressable>
-        <Text
-          style={styles.recordingStatusText}
-        >{`Recording status: ${recordingStatus}`}</Text>
       </View>
-      {mealString && mealData ? (
-        <View>
-          <Text>MEALS HERE</Text>
-          <Text>{mealString}</Text>
-          <FlatList
-            data={mealData}
-            renderItem={({ item }) => (
-              <Text style={styles.item}>{item.key}</Text>
-            )}
-          ></FlatList>
+      <View style={styles.horizontal}>
+        {/* Button SECTION */}
+        <View style={styles.buttonWrapper}>
+          <Pressable style={styles.button} onPress={handleRecordButtonPress}>
+            <FontAwesome
+              name={recording ? "stop-circle" : "microphone"}
+              size={32}
+              color="white"
+            />
+          </Pressable>
+          <Text
+            style={styles.buttonLabelText}
+          >{`Status: ${recordingStatus}`}</Text>
         </View>
-      ) : null}
-      <View style={styles.container}>
-        <Pressable style={styles.button} onPress={handleSendDataButtonPress}>
-          <FontAwesome name={"mail-forward"} size={64} color="white" />
-        </Pressable>
-        <Text>Send meal recording to OpenAI</Text>
+
+        <View style={styles.buttonWrapper}>
+          <Pressable style={styles.button} onPress={handleSendDataButtonPress}>
+            <FontAwesome name={"mail-forward"} size={32} color="white" />
+          </Pressable>
+          {loading ? <ActivityIndicator size="small" color="#0000ff" /> : null}
+          <Text style={styles.buttonLabelText}>Translate</Text>
+        </View>
       </View>
+      {/* MEAL LIST SECTION */}
+      <SafeAreaView style={styles.container}>
+        <Text style={{ fontWeight: "bold", fontSize: 30, marginBottom: 4 }}>
+          Your Meals
+        </Text>
+        <Text>Most recent recorded meal: {mealString}</Text>
+        <SectionList
+          sections={
+            [
+              // {
+              //   title: "Breakfast Demo",
+              //   data: ["Eggs", "Coffee", "Bacon"],
+              // },
+            ]
+          }
+          keyExtractor={(item, index) => item + index}
+          renderItem={({ item }) => (
+            <View style={styles.item}>
+              <Text style={styles.mealText}>{item}</Text>
+            </View>
+          )}
+          renderSectionHeader={({ section: { title } }) => (
+            <Text style={styles.mealSectionHeader}>{title}</Text>
+          )}
+        />
+      </SafeAreaView>
     </>
   );
 }
@@ -205,15 +254,49 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  horizontal: {
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+    alignItems: "center",
+    padding: 10,
+    margin: 8,
+    borderWidth: 3,
+    borderRadius: 10,
+    borderStartColor: "red",
+    borderEndColor: "purple",
+    borderBlockStartColor: "blue",
+    borderBlockEndColor: "green",
+  },
+  buttonWrapper: {
+    flexDirection: "column",
+    margin: 8,
+  },
   button: {
     alignItems: "center",
     justifyContent: "center",
-    width: 128,
-    height: 128,
+    width: 64,
+    height: 64,
     borderRadius: 64,
     backgroundColor: "green",
   },
-  recordingStatusText: {
+  item: {
+    margin: 4,
+    padding: 8,
+    borderWidth: 1,
+    borderColor: "green",
+    borderRadius: 30,
+  },
+  // textAlign: "center",
+  // justifyContent: "start",
+  mealSectionHeader: {
+    fontWeight: "bold",
+    fontSize: 24,
+    marginBottom: 4,
+  },
+  mealText: {
+    fontSize: 16,
+  },
+  buttonLabelText: {
     marginTop: 16,
   },
 });
