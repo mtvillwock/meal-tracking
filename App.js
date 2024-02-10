@@ -152,7 +152,6 @@ export default function App() {
     }
     setLoading(false);
     console.log("RESPONSE FROM OPENAI");
-    console.log(res);
     const json = await res.json();
     console.log("json: ");
     console.log(json);
@@ -161,29 +160,59 @@ export default function App() {
     parseDataFromOpenAI(json["text"]);
   }
 
+  function getMealType(string) {
+    const mealsFound = [];
+    ["breakfast", "lunch", "dinner", "snack"].map((meal) => {
+      if (string.toLowerCase().includes(meal)) {
+        mealsFound.push(meal);
+      }
+    });
+    return mealsFound[0];
+  }
+
+  function getHealthiness(string) {
+    const healthiness = [];
+    ["healthy", "neutral", "unhealthy"].map((rating) => {
+      if (string.toLowerCase().includes(rating)) {
+        healthiness.push(rating);
+      }
+    });
+    return healthiness[0];
+  }
+
+  function extractMealItems(baseString, mealType, healthiness) {
+    const trimmedString = baseString
+      .toLowerCase()
+      .replace(mealType.toLowerCase(), "")
+      .replace(healthiness.toLowerCase(), "")
+      .trim();
+    return trimmedString;
+  }
+
+  function formatMealData(string) {
+    const cleanString = string
+      .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "")
+      .replace(/\s{2,}/g, " ");
+    return cleanString
+      .trim()
+      .split(" ")
+      .map((str) => str);
+  }
+
   function parseDataFromOpenAI(string) {
-    console.log("string: ", string);
-    setMealString(string);
-    // let splitString;
-    // if (string.split(". ").length === 3) {
-    //   splitString = string.split(". ");
-    // }
-    // if (string.split(", ").length === 3) {
-    //   splitString = string.split(", ");
-    // }
-    // if (splitString.length != 3) {
-    //   console.log("bad recording try again");
-    //   // throw new Error('recording failed')
-    // }
-    let splitString = string.split("check");
-    const mealType = splitString[0];
-    const foodItems = splitString[1];
-    const healthiness = splitString[2];
-    console.log("splitString: ", splitString);
+    const stringToParse = string.toLowerCase();
+    console.log("string to parse: ", stringToParse);
+    setMealString(stringToParse);
+
+    const mealType = getMealType(stringToParse) || "Unknown meal type";
+    const healthiness = getHealthiness(stringToParse) || "Unknown healthiness";
+    const mealItems = extractMealItems(stringToParse, mealType, healthiness);
+    const formattedMealData = formatMealData(mealItems);
+    console.log("data for rendering: ", mealType, healthiness, mealItems);
     const parsedData = [
       {
         title: `${mealType} ${healthiness}`,
-        data: [foodItems], // This won't work with multiword foods
+        data: formattedMealData,
       },
     ];
     console.log("parsedData:", parsedData);
