@@ -219,6 +219,14 @@ export default function App() {
     setMealData(parsedData);
   }
 
+  // How to structure this list UI better?
+  // meals = { breakfast: [], lunch: [], dinner: [], snack: [] }
+  // for each key in meals, render section header
+  // and below it render the array for that key
+  // How to fold in healthiness?
+  //// How to save multiple meals?
+  //// How to delete a meal?
+
   return (
     <>
       {/* Instruction SECTION */}
@@ -258,8 +266,9 @@ export default function App() {
         <Text style={{ fontWeight: "bold", fontSize: 30, marginBottom: 4 }}>
           Your Meals
         </Text>
-        <Text>Most recent recorded meal: {mealString}</Text>
+        <Text>Debug: {mealString}</Text>
         <SectionList
+          contentContainerStyle={styles.horizontal}
           sections={mealData}
           keyExtractor={(item, index) => item + index}
           renderItem={({ item }) => (
@@ -288,12 +297,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 10,
     margin: 8,
-    borderWidth: 3,
-    borderRadius: 10,
-    borderStartColor: "red",
-    borderEndColor: "purple",
-    borderBlockStartColor: "blue",
-    borderBlockEndColor: "green",
   },
   buttonWrapper: {
     flexDirection: "column",
@@ -314,8 +317,6 @@ const styles = StyleSheet.create({
     borderColor: "green",
     borderRadius: 30,
   },
-  // textAlign: "center",
-  // justifyContent: "start",
   mealSectionHeader: {
     fontWeight: "bold",
     fontSize: 24,
