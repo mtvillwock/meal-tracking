@@ -251,22 +251,30 @@ export default function App() {
       )}
     </View>
   );
-  const DATA = [
-    {
-      id: 1,
-      mealType: "Breakfast",
-      foods: "Bacon, 2 Eggs, Coffee",
-      healthiness: "Neutral",
-    },
-  ];
-  function handleRemoveItem(id) {
-    console.log("clikcing handle remove for ", id);
+  // const DATA = [
+  //   {
+  //     id: 1,
+  //     mealType: "Breakfast",
+  //     foods: "Bacon, 2 Eggs, Coffee",
+  //     healthiness: "Neutral",
+  //   },
+  // ];
+  function handleRemoveItem(nativeEvent, id) {
+    console.log("nativeEvent target? ", nativeEvent.target);
+    console.log("CLICK handle remove for ", id);
+    console.log("mealData: ", JSON.stringify(mealData));
     const mealsToKeep = mealData.filter((meal) => meal.id != id);
+    console.log("mealsToKeep: ", JSON.stringify(mealsToKeep));
     setMealData(mealsToKeep);
+  }
+  function clearAllMeals() {
+    console.log("clearing all meals");
+    setMealData([]);
   }
 
   const Item = ({ id, mealType, healthiness, foods }) => (
     <View style={styles.mealItemRow} key={id}>
+      {/* <Text style={styles.mealType}>ID: {id}</Text> */}
       <Text style={styles.date}>{new Date().toDateString()}</Text>
       <Text style={styles.mealType}>
         {mealNameToLetterMap[mealType.toLowerCase()]}
@@ -277,8 +285,16 @@ export default function App() {
           healthinessToNumberOfStarsMap[healthiness.toLowerCase()]
         )}
       </Text>
-      <Pressable onPress={(id) => handleRemoveItem(id)}>
-        <FontAwesome name="close"></FontAwesome>
+      <Pressable
+        onPress={(e) => handleRemoveItem(e, id)}
+        style={({ pressed }) => [
+          {
+            backgroundColor: pressed ? "red" : "green",
+          },
+          { borderRadius: 6, padding: 6 },
+        ]}
+      >
+        <FontAwesome name="trash" size={16}></FontAwesome>
       </Pressable>
     </View>
   );
@@ -322,10 +338,14 @@ export default function App() {
       {/* MEAL LIST SECTION */}
       <SafeAreaView style={styles.container}>
         <Text style={styles.mealSectionHeader}>Your Meals</Text>
+        <Pressable onPress={clearAllMeals}>
+          <Text>Clear all meals</Text>
+        </Pressable>
         <FlatList
           data={mealData}
           renderItem={({ item }) => (
             <Item
+              id={item.id}
               mealType={item.mealType}
               foods={item.foods}
               healthiness={item.healthiness}
@@ -435,5 +455,8 @@ const styles = StyleSheet.create({
   },
   buttonLabelText: {
     marginTop: 16,
+  },
+  removeButton: {
+    color: "white",
   },
 });
