@@ -12,6 +12,7 @@ import React, { useState, useEffect } from "react";
 import { Audio } from "expo-av";
 import * as FileSystem from "expo-file-system";
 import { FontAwesome } from "@expo/vector-icons";
+import uuid from "react-native-uuid";
 
 export default function App() {
   const [recording, setRecording] = useState(null);
@@ -197,7 +198,8 @@ export default function App() {
     return cleanString
       .trim()
       .split(" ")
-      .map((str) => str);
+      .map((str) => str)
+      .join(", ");
   }
 
   function parseDataFromOpenAI(string) {
@@ -210,14 +212,20 @@ export default function App() {
     const mealItems = extractMealItems(stringToParse, mealType, healthiness);
     const formattedMealData = formatMealData(mealItems);
     console.log("data for rendering: ", mealType, healthiness, mealItems);
+    const uniqueId = uuid.v4();
+    console.log("id for this meal: ", uniqueId);
     const parsedData = [
       {
-        title: `${mealType} ${healthiness}`,
-        data: formattedMealData,
+        id: uniqueId,
+        mealType,
+        foods: formattedMealData,
+        healthiness,
       },
     ];
     console.log("parsedData:", parsedData);
-    setMealData(parsedData);
+    const updatedMealData = [...mealData, ...parsedData];
+    console.log(JSON.stringify(updatedMealData));
+    setMealData(updatedMealData);
   }
 
   const mealNameToLetterMap = {
@@ -251,6 +259,11 @@ export default function App() {
       healthiness: "Neutral",
     },
   ];
+  function handleRemoveItem(id) {
+    console.log("clikcing handle remove for ", id);
+    const mealsToKeep = mealData.filter((meal) => meal.id != id);
+    setMealData(mealsToKeep);
+  }
 
   const Item = ({ id, mealType, healthiness, foods }) => (
     <View style={styles.mealItemRow} key={id}>
@@ -264,6 +277,9 @@ export default function App() {
           healthinessToNumberOfStarsMap[healthiness.toLowerCase()]
         )}
       </Text>
+      <Pressable onPress={(id) => handleRemoveItem(id)}>
+        <FontAwesome name="close"></FontAwesome>
+      </Pressable>
     </View>
   );
   //// How to save multiple meals?
@@ -305,8 +321,9 @@ export default function App() {
       </View>
       {/* MEAL LIST SECTION */}
       <SafeAreaView style={styles.container}>
+        <Text style={styles.mealSectionHeader}>Your Meals</Text>
         <FlatList
-          data={DATA}
+          data={mealData}
           renderItem={({ item }) => (
             <Item
               mealType={item.mealType}
@@ -317,7 +334,7 @@ export default function App() {
           keyExtractor={(item) => item.id}
         />
       </SafeAreaView>
-      <SafeAreaView style={styles.container}>
+      {/* <SafeAreaView style={styles.container}>
         <Text style={{ fontWeight: "bold", fontSize: 30, marginBottom: 4 }}>
           Your Meals
         </Text>
@@ -335,7 +352,7 @@ export default function App() {
             <Text style={styles.mealSectionHeader}>{title}</Text>
           )}
         />
-      </SafeAreaView>
+      </SafeAreaView> */}
     </>
   );
 }
