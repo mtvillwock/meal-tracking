@@ -174,7 +174,8 @@ export default function App() {
 
   function getHealthiness(string) {
     const healthiness = [];
-    ["healthy", "neutral", "unhealthy"].map((rating) => {
+    // Need to do this order, otherwise healthiness[0] will grab healthy if you say unhealthy
+    ["unhealthy", "neutral", "healthy"].map((rating) => {
       if (string.toLowerCase().includes(rating)) {
         healthiness.push(rating);
       }
@@ -211,7 +212,7 @@ export default function App() {
     const healthiness = getHealthiness(stringToParse) || "Unknown healthiness";
     const mealItems = extractMealItems(stringToParse, mealType, healthiness);
     const formattedMealData = formatMealData(mealItems);
-    console.log("data for rendering: ", mealType, healthiness, mealItems);
+    console.log("data for rendering: ", mealType, mealItems, healthiness);
     const uniqueId = uuid.v4();
     console.log("id for this meal: ", uniqueId);
     const parsedData = [
@@ -338,6 +339,7 @@ export default function App() {
       {/* MEAL LIST SECTION */}
       <SafeAreaView style={styles.container}>
         <Text style={styles.mealSectionHeader}>Your Meals</Text>
+        <Text>Debug: {mealString}</Text>
         <Pressable onPress={clearAllMeals}>
           <Text>Clear all meals</Text>
         </Pressable>
