@@ -200,7 +200,7 @@ export default function App() {
       .trim()
       .split(" ")
       .map((str) => str)
-      .join(", ");
+      .join(" ");
   }
 
   function parseDataFromOpenAI(string) {
@@ -252,14 +252,7 @@ export default function App() {
       )}
     </View>
   );
-  // const DATA = [
-  //   {
-  //     id: 1,
-  //     mealType: "Breakfast",
-  //     foods: "Bacon, 2 Eggs, Coffee",
-  //     healthiness: "Neutral",
-  //   },
-  // ];
+
   function handleRemoveItem(nativeEvent, id) {
     console.log("nativeEvent target? ", nativeEvent.target);
     console.log("CLICK handle remove for ", id);
