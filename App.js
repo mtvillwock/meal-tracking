@@ -3,6 +3,7 @@ import {
   Text,
   View,
   StyleSheet,
+  FlatList,
   SafeAreaView,
   SectionList,
   Pressable,
@@ -219,11 +220,52 @@ export default function App() {
     setMealData(parsedData);
   }
 
-  // How to structure this list UI better?
-  // meals = { breakfast: [], lunch: [], dinner: [], snack: [] }
-  // for each key in meals, render section header
-  // and below it render the array for that key
-  // How to fold in healthiness?
+  const mealNameToLetterMap = {
+    breakfast: "B",
+    lunch: "L",
+    dinner: "D",
+    snack: "S",
+  };
+  const healthinessToNumberOfStarsMap = {
+    healthy: 3,
+    neutral: 2,
+    unhealthy: 1,
+  };
+  const HealthinessStarIcon = (number) => (
+    <View style={styles.starContainer}>
+      {new Array(number).fill(
+        <FontAwesome
+          style={styles.star}
+          name={"star"}
+          size={16}
+          color="white"
+        />
+      )}
+    </View>
+  );
+  const DATA = [
+    {
+      id: 1,
+      mealType: "Breakfast",
+      foods: "Bacon, 2 Eggs, Coffee",
+      healthiness: "Neutral",
+    },
+  ];
+
+  const Item = ({ id, mealType, healthiness, foods }) => (
+    <View style={styles.mealItemRow} key={id}>
+      <Text style={styles.date}>{new Date().toDateString()}</Text>
+      <Text style={styles.mealType}>
+        {mealNameToLetterMap[mealType.toLowerCase()]}
+      </Text>
+      <Text style={styles.foods}>{foods}</Text>
+      <Text style={styles.healthiness}>
+        {HealthinessStarIcon(
+          healthinessToNumberOfStarsMap[healthiness.toLowerCase()]
+        )}
+      </Text>
+    </View>
+  );
   //// How to save multiple meals?
   //// How to delete a meal?
 
@@ -238,8 +280,8 @@ export default function App() {
           <Text>3) State healthiness level (unhealthy neutral healthy)</Text>
         </View>
       </View>
-      <View style={styles.horizontal}>
-        {/* Button SECTION */}
+      {/* Button SECTION */}
+      <View style={styles.buttonSectionContainer}>
         <View style={styles.buttonWrapper}>
           <Pressable style={styles.button} onPress={handleRecordButtonPress}>
             <FontAwesome
@@ -263,12 +305,25 @@ export default function App() {
       </View>
       {/* MEAL LIST SECTION */}
       <SafeAreaView style={styles.container}>
+        <FlatList
+          data={DATA}
+          renderItem={({ item }) => (
+            <Item
+              mealType={item.mealType}
+              foods={item.foods}
+              healthiness={item.healthiness}
+            />
+          )}
+          keyExtractor={(item) => item.id}
+        />
+      </SafeAreaView>
+      <SafeAreaView style={styles.container}>
         <Text style={{ fontWeight: "bold", fontSize: 30, marginBottom: 4 }}>
           Your Meals
         </Text>
         <Text>Debug: {mealString}</Text>
         <SectionList
-          contentContainerStyle={styles.horizontal}
+          contentContainerStyle={styles.mealSectionContainer}
           sections={mealData}
           keyExtractor={(item, index) => item + index}
           renderItem={({ item }) => (
@@ -291,7 +346,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  horizontal: {
+  buttonSectionContainer: {
     flexDirection: "row",
     justifyContent: "space-evenly",
     alignItems: "center",
@@ -309,6 +364,42 @@ const styles = StyleSheet.create({
     height: 64,
     borderRadius: 64,
     backgroundColor: "green",
+  },
+  mealItemRow: {
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+    alignItems: "center",
+    padding: 10,
+    margin: 8,
+  },
+  date: {
+    marginRight: 12,
+  },
+  mealType: {
+    marginRight: 12,
+    fontWeight: "bold",
+  },
+  foods: {
+    marginRight: 12,
+  },
+  healthiness: {
+    // borderColor: "green",
+  },
+  mealSectionContainer: {
+    flexDirection: "column",
+    alignItems: "flex-start",
+  },
+  starContainer: {
+    flexDirection: "row",
+  },
+  star: {
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 4,
+    width: 16,
+    height: 16,
+    borderRadius: 50,
+    color: "grey",
   },
   item: {
     margin: 4,
