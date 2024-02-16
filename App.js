@@ -200,7 +200,7 @@ export default function App() {
       .trim()
       .split(" ")
       .map((str) => str)
-      .join(", ");
+      .join(" ");
   }
 
   function parseDataFromOpenAI(string) {
@@ -210,6 +210,9 @@ export default function App() {
 
     const mealType = getMealType(stringToParse) || "Unknown meal type";
     const healthiness = getHealthiness(stringToParse) || "Unknown healthiness";
+
+    // Throw error, show snackbar if there is not a mealType and a healthiness
+
     const mealItems = extractMealItems(stringToParse, mealType, healthiness);
     const formattedMealData = formatMealData(mealItems);
     console.log("data for rendering: ", mealType, mealItems, healthiness);
@@ -252,14 +255,7 @@ export default function App() {
       )}
     </View>
   );
-  // const DATA = [
-  //   {
-  //     id: 1,
-  //     mealType: "Breakfast",
-  //     foods: "Bacon, 2 Eggs, Coffee",
-  //     healthiness: "Neutral",
-  //   },
-  // ];
+
   function handleRemoveItem(nativeEvent, id) {
     console.log("nativeEvent target? ", nativeEvent.target);
     console.log("CLICK handle remove for ", id);
@@ -271,6 +267,7 @@ export default function App() {
   function clearAllMeals() {
     console.log("clearing all meals");
     setMealData([]);
+    setMealString("");
   }
 
   const Item = ({ id, mealType, healthiness, foods }) => (
@@ -333,7 +330,7 @@ export default function App() {
             <FontAwesome name={"mail-forward"} size={32} color="white" />
           </Pressable>
           {loading ? <ActivityIndicator size="small" color="#0000ff" /> : null}
-          <Text style={styles.buttonLabelText}>Translate</Text>
+          <Text style={styles.buttonLabelText}>Track Meal</Text>
         </View>
       </View>
       {/* MEAL LIST SECTION */}
@@ -353,7 +350,7 @@ export default function App() {
               healthiness={item.healthiness}
             />
           )}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item, index) => item.id + index}
         />
       </SafeAreaView>
       {/* <SafeAreaView style={styles.container}>
